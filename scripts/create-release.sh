@@ -30,9 +30,22 @@ if [ ! -d "$APP_PATH" ]; then
     exit 1
 fi
 
-# Get version from app
-VERSION=$(/usr/libexec/PlistBuddy -c "Print :CFBundleShortVersionString" "$APP_PATH/Contents/Info.plist")
-BUILD=$(/usr/libexec/PlistBuddy -c "Print :CFBundleVersion" "$APP_PATH/Contents/Info.plist")
+# Get version from app, with fallback to VERSION file
+VERSION=$(/usr/libexec/PlistBuddy -c "Print :CFBundleShortVersionString" "$APP_PATH/Contents/Info.plist" 2>/dev/null || true)
+BUILD=$(/usr/libexec/PlistBuddy -c "Print :CFBundleVersion" "$APP_PATH/Contents/Info.plist" 2>/dev/null || true)
+
+# Fallback to VERSION file if app plist reading failed
+if [ -z "$VERSION" ] || [ -z "$BUILD" ]; then
+    VERSION_FILE="$PROJECT_DIR/VERSION"
+    if [ -f "$VERSION_FILE" ]; then
+        source "$VERSION_FILE"
+        VERSION="${VERSION}"
+        BUILD="${BUILD}"
+    else
+        echo "ERROR: Could not determine version from app or VERSION file"
+        exit 1
+    fi
+fi
 
 echo "Version: $VERSION (build $BUILD)"
 echo ""
@@ -144,6 +157,7 @@ SPARKLE_SIGN=""
 GENERATE_APPCAST=""
 
 POSSIBLE_PATHS=(
+    "$PROJECT_DIR/.build/artifacts/sparkle/Sparkle/bin"
     "$HOME/Library/Developer/Xcode/DerivedData/ClaudeIsland-*/SourcePackages/artifacts/sparkle/Sparkle/bin"
 )
 
