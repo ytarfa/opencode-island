@@ -32,6 +32,9 @@ let package = Package(
             swiftSettings: [
                 .swiftLanguageMode(.v5),
                 .unsafeFlags(["-Xfrontend", "-default-isolation", "-Xfrontend", "MainActor"]),
+            ],
+            linkerSettings: [
+                .linkedLibrary("sqlite3"),
             ]
         ),
     ]
