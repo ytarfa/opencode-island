@@ -4,6 +4,7 @@ DerivedData/
 *.xcuserstate
 *.xccheckout
 *.xcscmblueprint
+*.xcodeproj/
 
 # User-specific Xcode files
 xcuserdata/
